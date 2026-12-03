@@ -1,0 +1,7 @@
+# Cloudflare Pages caching rules
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=604800
+/images/*
+  Cache-Control: public, max-age=86400

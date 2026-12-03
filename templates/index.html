@@ -1,0 +1,220 @@
+{#- Homepage template. Content comes from content/*.csv via build.py — edit the CSVs, not this file. -#}
+{%- macro arrows() -%}
+<button class="arrow arrow--prev" type="button" data-prev aria-label="Xem sản phẩm trước"><img src="icons/arrow.png" alt=""></button>
+<button class="arrow arrow--next" type="button" data-next aria-label="Xem sản phẩm tiếp theo"><img src="icons/arrow.png" alt=""></button>
+{%- endmacro -%}
+{%- macro product_card(p) -%}
+<a class="card" href="{{ p.link }}">
+  {% if p.image_url %}<img class="card__img" src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" width="300" height="300">{% else %}<span class="card__img card__img--empty" aria-hidden="true"></span>{% endif %}
+  <span class="card__name">{{ p.name }}</span>
+  {% if p.old_price %}
+  <span class="price-row"><s><span class="vh">Giá cũ </span>{{ p.old_price }}</s><b>{{ p.price }}</b></span>
+  {% else %}
+  <span class="card__price">{{ p.price }}</span>
+  {% endif %}
+</a>
+{%- endmacro -%}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.page_title }}</title>
+<meta name="description" content="{{ site.meta_description }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site.page_title }}">
+<meta property="og:description" content="{{ site.meta_description }}">
+<meta property="og:image" content="{{ hero[0].image }}">
+<meta name="theme-color" content="#002366">
+<link rel="icon" href="{{ site.logo_url }}">
+<link rel="preload" as="image" href="{{ hero[0].image }}" fetchpriority="high">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="site">
+
+<header class="hero" data-hero>
+  <div class="hero__slides">
+    {% for s in hero %}
+    <div class="slide slide--{{ s.position }}{% if loop.first %} is-active{% endif %}" data-slide aria-hidden="{{ 'false' if loop.first else 'true' }}">
+      {% if s.link and s.link != '#' %}<a href="{{ s.link }}" tabindex="-1">{% endif %}
+      <img src="{{ s.image }}" alt="{{ s.alt }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+      {% if s.link and s.link != '#' %}</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="hero__line" aria-hidden="true"></div>
+  {% if hero|length > 1 %}
+  <div class="dots" role="group" aria-label="Chọn ảnh bìa">
+    {% for s in hero %}<button type="button" class="{% if loop.first %}is-active{% endif %}" aria-label="Ảnh {{ loop.index }}" aria-current="{{ 'true' if loop.first else 'false' }}" data-dot="{{ loop.index0 }}"></button>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="wrap hero__wrap">
+    <a class="logo" href="./"><img src="{{ site.logo_url }}" alt="Tiệm Nhà Juney" width="886" height="243"></a>
+    <button class="search-toggle" type="button" aria-label="Tìm kiếm" aria-expanded="false" aria-controls="search"><img src="icons/search.png" alt=""></button>
+
+    <nav class="nav" aria-label="Danh mục">
+      <ul class="nav__list{% if nav_lefts %} nav__list--fixed{% endif %}">
+        {% for m in menus %}
+        <li class="nav__item{% if m.mega %} nav__item--mega{% endif %}" data-menu="{{ m.id }}"{% if nav_lefts %} style="--x:{{ nav_lefts[loop.index0] }}"{% endif %}>
+          <button class="nav__btn" type="button" aria-expanded="false" aria-controls="{{ m.id }}" data-label="{{ m.label }}">{{ m.label }}</button>
+          {% if m.mega %}
+          <div class="mega" id="{{ m.id }}">
+            <div class="mega__inner">
+              {% for col in m.cols %}
+              <div class="mega__col{% if not col[0].heading %} mega__col--plain{% endif %}" style="--w:{{ m.widths[loop.index0] }}">
+                {% for g in col %}
+                {% if g.heading %}<p class="mega__head{% if g.continued %} is-continued{% endif %}"{% if g.continued %} aria-hidden="true"{% endif %}>{{ g.heading }}</p>{% endif %}
+                <ul>{% for it in g['items'] %}<li><a href="{{ it.link }}">{{ it.label }}</a></li>{% endfor %}</ul>
+                {% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% else %}
+          <div class="dd dd--{{ m.cols|length }}col" id="{{ m.id }}">
+            {% for col in m.cols %}
+            <ul class="dd__col">
+              {% for g in col %}{% for it in g['items'] %}<li><a href="{{ it.link }}">{{ it.label }}</a></li>{% endfor %}{% endfor %}
+            </ul>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="search" id="search" role="search" hidden>
+      <img class="search__icon" src="icons/search.png" alt="">
+      <label class="vh" for="search-input">Tìm kiếm</label>
+      <input class="search__input" id="search-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="{{ site.search_placeholder }}">
+      <button class="search__close" type="button" aria-label="Đóng tìm kiếm"><img src="icons/close.png" alt=""></button>
+      <ul class="search__results" hidden data-empty="{{ site.search_no_results }}"></ul>
+    </div>
+
+  </div>
+
+</header>
+
+<main>
+  <section class="sec new" aria-labelledby="new-title">
+    <div class="wrap">
+      <p class="intro"><strong>{{ site.intro_heading }}</strong><span>{{ site.intro_text }}</span></p>
+      <h2 class="title-mograph" id="new-title">{{ site.new_products_title }}</h2>
+      <div class="slider slider--new" data-slider>
+        {{ arrows() }}
+        <div class="slider__track" data-track>
+          {% for p in new_products %}{{ product_card(p) }}{% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec other" aria-label="{{ site.other_products_eyebrow }}">
+    <div class="wrap">
+      <p class="eyebrow">{{ site.other_products_eyebrow }}</p>
+      <div class="tabs{% if not tab_lefts %} tabs--flex{% endif %}" role="tablist">
+        {% for c in categories %}
+        <button class="tab{% if loop.first %} is-active{% endif %}" type="button" role="tab" id="tab-{{ loop.index }}" aria-controls="panel-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}" data-link="{{ c.link }}"{% if tab_lefts %} style="--x:{{ tab_lefts[loop.index0] }}"{% endif %}>{{ c.name }}</button>
+        {% endfor %}
+      </div>
+      {% for c in categories %}
+      <div class="tabpanel" id="panel-{{ loop.index }}" role="tabpanel" aria-labelledby="tab-{{ loop.index }}"{% if not loop.first %} hidden{% endif %}>
+        {% if c.products %}
+        <div class="slider slider--other" data-slider>
+          {{ arrows() }}
+          <div class="slider__track" data-track>
+            {% for p in c.products %}{{ product_card(p) }}{% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <p class="tabpanel__empty">{{ site.other_products_empty }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <a class="btn" href="{{ categories[0].link if categories else '#' }}" data-tab-link>{{ site.other_products_button }}</a>
+    </div>
+  </section>
+
+  <section class="sec coll" id="bo-suu-tap" aria-labelledby="coll-title">
+    <div class="wrap">
+      <h2 class="title" id="coll-title">{{ site.collections_title }}</h2>
+      <div class="slider slider--coll" data-slider>
+        {{ arrows() }}
+        <div class="slider__track" data-track>
+          {% for c in collections %}
+          <a class="coll-card{% if c.image_url %} has-img{% endif %}" href="{{ c.link }}">
+            {% if c.image_url %}<img src="{{ c.image_url }}" alt="" loading="lazy">{% endif %}
+            <span class="coll-card__title">{% for l in c.title %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span>
+            <span class="coll-card__btn">{{ site.collections_button }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec stones" aria-labelledby="stones-title">
+    <div class="wrap">
+      <h2 class="title" id="stones-title">{{ site.stones_title }}</h2>
+      <ul class="stones__grid">
+        {% for s in stones %}
+        <li><a class="stone" href="{{ s.link }}">
+          <img src="{{ s.image_url }}" alt="" loading="lazy" width="190" height="190">
+          <span class="stone__name">{{ s.name }}{% if s.english_name %}<br>{{ s.english_name }}{% endif %}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn--stones" href="{{ site.stones_button_link or '#' }}">{{ site.stones_button }}</a>
+    </div>
+  </section>
+
+  <section class="sec story" id="cau-chuyen" aria-labelledby="story-title">
+    <div class="wrap">
+      <h2 class="story__title" id="story-title">{{ site.story_title }}</h2>
+      <div class="story__body">
+        <p class="story__lead">{{ site.story_lead }}</p>
+        <p class="story__p story__p1">{{ site.story_p1 }}</p>
+        <h3 class="story__h">{{ site.story_heading }}</h3>
+        <h4 class="story__sub story__sub1">{{ site.story_sub1 }}</h4>
+        <p class="story__p story__p2">{{ site.story_p2 }}</p>
+        <h4 class="story__sub story__sub2">{{ site.story_sub2 }}</h4>
+        <p class="story__p story__p3">{{ site.story_p3 }}</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="ket-noi">
+  <div class="wrap">
+    <div class="fcols">
+      {% for col in footer_cols %}
+      <div class="fcol">
+        <h3>{{ col.title }}</h3>
+        <ul>{% for l in col.links %}<li><a href="{{ l.link }}">{{ l.label }}</a></li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="connect">
+      <h2>{{ site.footer_connect_title }}</h2>
+      <p>{{ site.footer_connect_text }}</p>
+      <ul class="social">
+        {% for s in social %}<li><a href="{{ s.link }}" target="_blank" rel="noopener" aria-label="{{ s.name }}"><img src="{{ s.icon }}" alt=""></a></li>{% endfor %}
+      </ul>
+    </div>
+    <a class="promo" href="{{ site.promo_link or '#' }}" target="_blank" rel="noopener">
+      <span class="promo__eyebrow">{{ site.promo_eyebrow }}</span>
+      <span class="promo__title">{{ site.promo_title }}</span>
+      <span class="promo__text">{{ site.promo_text }}</span>
+    </a>
+  </div>
+</footer>
+
+</div>
+<script type="application/json" id="search-index">{{ search_index_json|safe }}</script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
