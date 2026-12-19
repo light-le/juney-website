@@ -1,0 +1,45 @@
+{#- Logo, search button, menus and search panel. Used by every page. -#}
+  <div class="wrap hero__wrap">
+    <a class="logo" href="{{ root or './' }}"><img src="{{ site.logo_url|u }}" alt="Tiệm Nhà Juney" width="886" height="243"></a>
+    <button class="search-toggle" type="button" aria-label="Tìm kiếm" aria-expanded="false" aria-controls="search"><img src="{{ root }}icons/search.png" alt=""></button>
+
+    <nav class="nav" aria-label="Danh mục">
+      <ul class="nav__list{% if nav_lefts %} nav__list--fixed{% endif %}">
+        {% for m in menus %}
+        <li class="nav__item{% if m.mega %} nav__item--mega{% endif %}" data-menu="{{ m.id }}"{% if nav_lefts %} style="--x:{{ nav_lefts[loop.index0] }}"{% endif %}>
+          <button class="nav__btn" type="button" aria-expanded="false" aria-controls="{{ m.id }}" data-label="{{ m.label }}">{{ m.label }}</button>
+          {% if m.mega %}
+          <div class="mega" id="{{ m.id }}">
+            <div class="mega__inner">
+              {% for col in m.cols %}
+              <div class="mega__col{% if not col[0].heading %} mega__col--plain{% endif %}" style="--w:{{ m.widths[loop.index0] }}">
+                {% for g in col %}
+                {% if g.heading %}<p class="mega__head{% if g.continued %} is-continued{% endif %}"{% if g.continued %} aria-hidden="true"{% endif %}>{{ g.heading }}</p>{% endif %}
+                <ul>{% for it in g['items'] %}<li><a href="{{ it.link|u }}">{{ it.label }}</a></li>{% endfor %}</ul>
+                {% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% else %}
+          <div class="dd dd--{{ m.cols|length }}col" id="{{ m.id }}">
+            {% for col in m.cols %}
+            <ul class="dd__col">
+              {% for g in col %}{% for it in g['items'] %}<li><a href="{{ it.link|u }}">{{ it.label }}</a></li>{% endfor %}{% endfor %}
+            </ul>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="search" id="search" role="search" hidden data-index="{{ root }}search-index.json">
+      <img class="search__icon" src="{{ root }}icons/search.png" alt="">
+      <label class="vh" for="search-input">Tìm kiếm</label>
+      <input class="search__input" id="search-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="{{ site.search_placeholder }}">
+      <button class="search__close" type="button" aria-label="Đóng tìm kiếm"><img src="{{ root }}icons/close.png" alt=""></button>
+      <ul class="search__results" hidden data-empty="{{ site.search_no_results }}"></ul>
+    </div>
+  </div>

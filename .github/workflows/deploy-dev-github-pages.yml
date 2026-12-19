@@ -1,20 +1,26 @@
 name: Dev – build & deploy to GitHub Pages
 
-# DEV environment. Every push to main (including edits to content/*.csv made on
-# github.com) builds the site and publishes it to GitHub Pages.
-# Pull requests only build, to catch CSV mistakes before they reach main.
+# DEV environment, published to GitHub Pages.
+# - Every push to main (including edits to content/*.csv on github.com) builds and publishes.
+# - Every hour it reads the product sheets and photos in Google Drive (sync.py). When something
+#   changed it saves the product list to content/items/, then builds and publishes.
+#   If nothing changed, the hourly run stops early and publishes nothing.
+# - Pull requests only build, to catch CSV mistakes before they reach main (no Google access).
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"   # every hour at :23 (UTC)
 
 permissions:
-  contents: read
+  contents: write   # commit content/items/*.csv when the sheets change
   pages: write
   id-token: write
+  actions: write    # tidy up old photo caches
 
-# One deployment at a time; never cancel one that is already publishing.
+# One run at a time; never cancel one that is already publishing.
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
@@ -22,6 +28,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      sync: ${{ steps.sync.outcome }}
     steps:
       - uses: actions/checkout@v7
 
@@ -33,21 +42,78 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # Product photos are kept between runs in the Actions cache (not in git),
+      # so each run only downloads the photos that are new or edited in Drive.
+      - name: Restore product photos
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/photos
+          key: photos-${{ github.run_id }}
+          restore-keys: photos-
+
+      - name: Read products and photos from Google Drive
+        id: sync
+        if: github.event_name != 'pull_request'
+        continue-on-error: true   # a mistake in a sheet must not block other changes; see the "report" job
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: python sync.py
+
+      - name: Save product photos
+        id: save
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.photos_changed == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/photos
+          key: photos-${{ steps.sync.outputs.photos_hash }}
+
+      - name: Remove older photo caches
+        if: steps.save.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key photos- --sort created_at --order desc --limit 100 \
+            --json id --jq '.[1:][].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+
+      - name: Save product list (content/items) to the repo
+        if: steps.sync.outcome == 'success'
+        run: |
+          git add content/items
+          if git diff --cached --quiet; then echo "Product list unchanged."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cập nhật sản phẩm từ Google Sheets"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Decide whether to publish
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ steps.sync.outputs.changed }}" != "true" ]; then
+            echo "Nothing changed in Google Drive – nothing to publish."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build site from content/*.csv
+        if: steps.decide.outputs.deploy == 'true'
         run: python build.py
 
       - name: Check GitHub Pages is enabled
-        if: github.event_name != 'pull_request'
+        if: steps.decide.outputs.deploy == 'true' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload site
-        if: github.event_name != 'pull_request'
+        if: steps.decide.outputs.deploy == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.deploy == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -57,3 +123,14 @@ jobs:
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Turns the run red when the sheets could not be read (the site was still built from the
+  # last good product list). Open the "build" job's summary to see what to fix, in Vietnamese.
+  report:
+    if: always() && needs.build.outputs.sync == 'failure'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Không đọc được bảng sản phẩm. Mở job 'build' > Summary để xem cần sửa gì."
+          exit 1

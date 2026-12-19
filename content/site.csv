@@ -29,3 +29,16 @@ promo_eyebrow,HÃY LÀ NGƯỜI ĐẦU TIÊN,Ô xanh ngọc ở chân trang – 
 promo_title,NHẬN NGAY 10% CHO ĐƠN HÀNG TIẾP THEO,Ô xanh ngọc – dòng chữ lớn
 promo_text,khi bạn kết nối với Juney qua FANPAGE,Ô xanh ngọc – dòng cuối
 promo_link,https://www.facebook.com/,Link fanpage cho ô xanh ngọc
+order_button,Đặt mua ngay,Nút trên trang sản phẩm
+order_link,https://www.facebook.com/,Link khi bấm nút Đặt mua ngay (ví dụ link Messenger m.me/... hoặc Zalo của tiệm)
+sold_label,Đã bán,Chữ thay cho nút Đặt mua khi sản phẩm đã bán
+sold_note,Mẫu này đã có chủ. Nhắn Juney để được tư vấn mẫu tương tự nhé.,Dòng nhỏ dưới chữ Đã bán
+description_title,Mô tả sản phẩm,Tiêu đề ô thứ nhất trên trang sản phẩm
+shipping_title,Vận chuyển,Tiêu đề ô thứ hai
+shipping_text,Juney đang cập nhật thông tin vận chuyển. Bạn nhắn fanpage để được báo phí và thời gian giao hàng nhé.,CHỮ TẠM – hãy thay bằng chính sách thật của tiệm. Dấu | để xuống đoạn mới
+returns_title,Chính sách đổi trả,Tiêu đề ô thứ ba
+returns_text,Juney đang cập nhật chính sách đổi trả. Bạn nhắn fanpage để được hỗ trợ nhé.,CHỮ TẠM – hãy thay bằng chính sách thật của tiệm. Dấu | để xuống đoạn mới
+related_title,Thêm vài mẫu thiết kế Juney nghĩ bạn sẽ thích.,Tiêu đề dải sản phẩm gợi ý cuối trang sản phẩm
+category_empty,"Sản phẩm đang được cập nhật, bạn quay lại sau nhé.",Hiện trên trang danh mục khi chưa có sản phẩm
+filter_empty,Không có sản phẩm phù hợp với bộ lọc.,Hiện khi bộ lọc không ra sản phẩm nào
+site_url,,Địa chỉ website khi đã có tên miền (ví dụ https://tiemnhajuney.vn). Để trống cũng được

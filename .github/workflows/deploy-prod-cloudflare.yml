@@ -28,6 +28,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Restore product photos
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/photos
+          key: photos-${{ github.run_id }}
+          restore-keys: photos-
+
+      - name: Read products and photos from Google Drive
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: python sync.py
+
       - name: Build site from content/*.csv
         run: python build.py
 

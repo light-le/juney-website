@@ -1,9 +1,9 @@
 menu,column,heading,label,link
-TRANG SỨC,1,,Nhẫn,#
-TRANG SỨC,1,,Vòng tay,#
-TRANG SỨC,1,,Vòng cổ,#
-TRANG SỨC,1,,Mặt dây chuyền,#
-TRANG SỨC,1,,Charm,#
+TRANG SỨC,1,,Nhẫn,nhan/
+TRANG SỨC,1,,Vòng tay,vong-tay/
+TRANG SỨC,1,,Vòng cổ,vong-co/
+TRANG SỨC,1,,Mặt dây chuyền,mat-day-charm/
+TRANG SỨC,1,,Charm,mat-day-charm/
 TRANG SỨC,2,,Dành cho Nàng,#
 TRANG SỨC,2,,Dành cho Chàng,#
 TRANG SỨC,2,,Dành cho Bé,#

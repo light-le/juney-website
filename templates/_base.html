@@ -1,0 +1,61 @@
+{#- Page frame shared by every page. Content comes from content/*.csv via build.py — edit the CSVs, not this file. -#}
+{%- import "_macros.html" as ui with context -%}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:image" content="{{ page.image|u }}">
+<meta name="theme-color" content="#002366">
+<link rel="icon" href="{{ site.logo_url|u }}">
+{% block head %}{% endblock %}
+<link rel="stylesheet" href="{{ root }}fonts.css">
+<link rel="stylesheet" href="{{ root }}css/style.css">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="site">
+{% block header %}
+<header class="header">
+{% include "_header.html" %}
+</header>
+{% endblock %}
+
+<main>
+{% block main %}{% endblock %}
+</main>
+
+<footer class="footer" id="ket-noi">
+  <div class="wrap">
+    <div class="fcols">
+      {% for col in footer_cols %}
+      <div class="fcol">
+        <h3>{{ col.title }}</h3>
+        <ul>{% for l in col.links %}<li><a href="{{ l.link|u }}">{{ l.label }}</a></li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="connect">
+      <h2>{{ site.footer_connect_title }}</h2>
+      <p>{{ site.footer_connect_text }}</p>
+      <ul class="social">
+        {% for s in social %}<li><a href="{{ s.link|u }}" target="_blank" rel="noopener" aria-label="{{ s.name }}"><img src="{{ s.icon|u }}" alt=""></a></li>{% endfor %}
+      </ul>
+    </div>
+    <a class="promo" href="{{ (site.promo_link or '#')|u }}" target="_blank" rel="noopener">
+      <span class="promo__eyebrow">{{ site.promo_eyebrow }}</span>
+      <span class="promo__title">{{ site.promo_title }}</span>
+      <span class="promo__text">{{ site.promo_text }}</span>
+    </a>
+  </div>
+</footer>
+
+</div>
+<script src="{{ root }}js/main.js" defer></script>
+</body>
+</html>

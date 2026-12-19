@@ -1,0 +1,60 @@
+{% extends "_base.html" %}
+{#- One page per row of content/categories.csv. Products come from the category's Google Sheet (via sync.py). -#}
+{% block body_class %}page-inner page-category{% endblock %}
+{% block main %}
+<section class="cat-banner">
+  <div class="wrap">
+    <h1 class="cat-banner__title">{{ cat.title }}</h1>
+    {% if cat.description %}<p class="cat-banner__text">{{ cat.description }}</p>{% endif %}
+  </div>
+</section>
+
+<div class="wrap catalog" data-catalog>
+  <div class="tools">
+    <button class="tools__btn tools__filter" type="button" aria-expanded="false" aria-controls="filters" data-filter-toggle{% if not filters %} hidden{% endif %}><span>Bộ lọc</span>{{ ui.icon('filter') }}</button>
+    <button class="tools__btn tools__sort" type="button" aria-expanded="false" aria-controls="sort-menu" data-sort-toggle><span>Sắp xếp</span>{{ ui.icon('sort') }}</button>
+    <ul class="sort-menu" id="sort-menu" hidden>
+      <li><button type="button" data-sort="moi-nhat" aria-pressed="true">Mới nhất</button></li>
+      <li><button type="button" data-sort="gia-tang" aria-pressed="false">Giá thấp đến cao</button></li>
+      <li><button type="button" data-sort="gia-giam" aria-pressed="false">Giá cao đến thấp</button></li>
+    </ul>
+    <div class="tools__cols" role="group" aria-label="Số sản phẩm mỗi hàng">
+      <button type="button" data-cols="2" aria-pressed="false" aria-label="2 sản phẩm mỗi hàng">{{ ui.icon('grid2') }}</button>
+      <button type="button" data-cols="3" aria-pressed="true" aria-label="3 sản phẩm mỗi hàng">{{ ui.icon('grid3') }}</button>
+      <button type="button" data-cols="4" aria-pressed="false" aria-label="4 sản phẩm mỗi hàng">{{ ui.icon('grid4') }}</button>
+    </div>
+  </div>
+
+  <div class="catalog__body">
+    {% if filters %}
+    <aside class="filters" id="filters" aria-label="Bộ lọc" hidden>
+      {% for g in filters %}
+      <details class="fgroup" name="fgroup"{% if loop.first %} open{% endif %} data-field="{{ g.field }}" data-param="{{ g.param }}">
+        <summary class="fgroup__head">{{ g.label }}{{ ui.icon('chevron') }}</summary>
+        <ul class="fgroup__list">
+          {% for v in g['values'] %}
+          <li{% if loop.index > 18 %} hidden data-extra{% endif %}><label class="fcheck"><span>{{ v.label }}</span><input type="checkbox" name="{{ g.param }}" value="{{ v.slug }}"><i aria-hidden="true"></i></label></li>
+          {% endfor %}
+        </ul>
+        {% if g['values']|length > 18 %}<button class="fgroup__more" type="button" data-more>Xem thêm</button>{% endif %}
+      </details>
+      {% endfor %}
+      <button class="filters__clear" type="button" data-clear hidden>Xoá bộ lọc</button>
+    </aside>
+    {% endif %}
+
+    <div class="catalog__main">
+      {% if listed %}
+      <div class="grid" data-grid>
+        {% for it in listed %}{{ ui.card(it, item_attrs(it)) }}{% endfor %}
+      </div>
+      <p class="catalog__empty" data-empty hidden>{{ site.filter_empty }} <button type="button" data-clear>Xoá bộ lọc</button></p>
+      <nav class="pager" aria-label="Chuyển trang" data-pager></nav>
+      <template data-next-icon>{{ ui.icon('next') }}</template>
+      {% else %}
+      <p class="catalog__empty">{{ site.category_empty }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

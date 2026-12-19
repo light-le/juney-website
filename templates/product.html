@@ -1,0 +1,64 @@
+{% extends "_base.html" %}
+{#- One page per product in the Google Sheets (via sync.py). Texts for the buttons and boxes are in site.csv. -#}
+{% block og_type %}product{% endblock %}
+{% block body_class %}page-inner page-product{% endblock %}
+{% block head %}<script type="application/ld+json">{{ product_json }}</script>{% endblock %}
+{% block main %}
+{%- macro paragraphs(text) -%}
+{% for para in text.split('|') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}
+{%- endmacro -%}
+<div class="wrap pd">
+  <div class="pd__gallery" data-gallery>
+    <div class="pd__photo{% if it.sold %} is-sold{% endif %}">
+      {% if it.photos %}<img src="{{ it.photos[0].lg|u }}" alt="{{ it.name }}" width="1000" height="1000" fetchpriority="high" data-main>{% endif %}
+      {% if it.sold %}<img class="sold-badge" src="{{ root }}icons/sold-overlay.svg" alt="" width="450" height="450">{% endif %}
+    </div>
+    {% if it.photos|length > 1 %}
+    <ul class="pd__thumbs">
+      {% for p in it.photos %}
+      <li><button class="pd__thumb{% if loop.first %} is-active{% endif %}" type="button" data-src="{{ p.lg|u }}" aria-label="Ảnh {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ p.sm|u }}" alt="" loading="lazy" decoding="async" width="600" height="600"></button></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="pd__info">
+    <p class="pd__kicker">{{ it.kicker }}</p>
+    <h1 class="pd__title">{{ it.name }}</h1>
+    <p class="pd__price">{% if it.old_price %}<s><span class="vh">Giá cũ </span>{{ it.old_price }}đ</s>{% endif %}<b>{% if it.old_price %}<span class="vh">Giá bán </span>{% endif %}{{ it.price_text }}đ</b></p>
+    {% if it.sold %}
+    <p class="pd__buy pd__buy--sold">{{ site.sold_label }}</p>
+    <p class="pd__note">{{ site.sold_note }}</p>
+    {% else %}
+    <a class="pd__buy" href="{{ site.order_link|u }}" target="_blank" rel="noopener">{{ site.order_button }}</a>
+    {% endif %}
+
+    <div class="pd__acc">
+      <details class="acc">
+        <summary><img class="acc__ic acc__ic--doc" src="{{ root }}icons/acc-doc.png" alt=""><span>{{ site.description_title }}</span>{{ ui.icon('down') }}</summary>
+        <div class="acc__body">
+          {% for para in it.paragraphs %}<p>{{ para }}</p>{% endfor %}
+          <dl class="specs">{% for label, value in it.specs %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+        </div>
+      </details>
+      <details class="acc">
+        <summary><img class="acc__ic acc__ic--truck" src="{{ root }}icons/acc-truck.png" alt=""><span>{{ site.shipping_title }}</span>{{ ui.icon('down') }}</summary>
+        <div class="acc__body">{{ paragraphs(site.shipping_text) }}</div>
+      </details>
+      <details class="acc">
+        <summary><img class="acc__ic acc__ic--return" src="{{ root }}icons/acc-return.png" alt=""><span>{{ site.returns_title }}</span>{{ ui.icon('down') }}</summary>
+        <div class="acc__body">{{ paragraphs(site.returns_text) }}</div>
+      </details>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+<section class="wrap related" aria-labelledby="related-title">
+  <h2 class="related__title" id="related-title">{{ site.related_title }}</h2>
+  <div class="related__grid">
+    {% for r in related %}{{ ui.card(r) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

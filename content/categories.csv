@@ -1,5 +1,5 @@
-category,link
-nhẫn,#
-vòng tay,#
-vòng cổ,#
-mặt dây & charm,#
+category,slug,drive_folder,code_prefix,filter_frame_label,title,description
+nhẫn,nhan,Ring,RING,Khung nhẫn,Nhẫn.,"Khẳng định dấu ấn cá nhân qua những thiết kế nhẫn mang đường nét tạo hình độc đáo, dành cho người yêu sự khác biệt. Tại Tiệm Nhà Juney, từng thiết kế đều giữ trọn sắc đá tự nhiên trên những phom nhẫn tinh giản, sắc nét. Dành cho những người tự tin làm chủ phong cách và luôn tìm kiếm một điểm nhấn cuốn hút trên đôi tay."
+vòng tay,vong-tay,Bracelet,BCL,Chất liệu,Vòng tay.,"Những chiếc vòng tay đá thiên nhiên nhẹ nhàng, dễ đeo mỗi ngày. Mỗi hạt đá giữ nguyên sắc màu và đường vân riêng, để chiếc vòng trên tay bạn là phiên bản duy nhất."
+vòng cổ,vong-co,Necklace,NKL,Chất liệu,Vòng cổ.,"Vòng cổ tinh giản với điểm nhấn là viên đá tự nhiên, hợp với trang phục đi làm lẫn dạo phố."
+mặt dây & charm,mat-day-charm,Pendant,PDT,Chất liệu,Mặt dây & charm.,"Mặt dây và charm đá thiên nhiên để bạn tự phối theo phong cách riêng, gắn lên dây chuyền hay vòng tay đều được."
